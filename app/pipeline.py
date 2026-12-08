@@ -35,7 +35,8 @@ async def run_create(session: AsyncSession, body: TenantCreate) -> Tenant:
     try:
         row.status = TenantStatus.building.value
         await session.commit()
-        # 4c / Kaniko — следующий шаг волны 2
+        # Контракт odpm.json уже проверен в API до run_create (011-1).
+        # 4c / Kaniko — следующий шаг волны 2 (пакет odpm/cloud).
         log.info("build stub tenant=%s git=%s@%s", body.tenant_name, body.git_url, body.git_ref)
 
         row.status = TenantStatus.provisioning.value

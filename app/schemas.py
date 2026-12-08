@@ -19,7 +19,10 @@ class TenantCreate(BaseModel):
     tenant_name: str
     git_url: str
     git_ref: str
-    module: str = Field(..., description="Имя модуля для odoo -i (параметр, не зашивка)")
+    module: str = Field(
+        ...,
+        description="Odoo module name for -i (request parameter, not hardcoded)",
+    )
     metadata: list[MetadataItem] = Field(default_factory=list)
 
     @field_validator("tenant_name")
@@ -28,7 +31,7 @@ class TenantCreate(BaseModel):
         v = v.strip().lower()
         if not _TENANT_RE.match(v):
             raise ValueError(
-                "tenant_name: только [a-z0-9_-], начинается с буквы/цифры, ≤63 (DNS-label)"
+                "tenant_name: only [a-z0-9_-], must start with alphanumeric, ≤63 (DNS-label)"
             )
         return v
 

@@ -4,8 +4,9 @@
 
 - API **только in-cluster**, заголовок `X-Api-Key`
 - Реестр тенантов → **409** если `tenant_name` уже есть (БД на `pg-platform`)
+- До create: проверка **`odpm.json`** в корне `git_url`@`git_ref` (011-1); иначе **400**
 - Цепочка create (волна 2): сборка образа → Job в `cloud` → `db_creator` → provision `-i <module>` → SQL metadata → Ingress  
-  Сейчас pipeline — **заглушка статусов** (образ уже собирается Dockerfile’ом)
+  Сейчас после gate: Job → `db_creator`; 4c/SQL/Ingress ещё stub
 
 ## Локально
 

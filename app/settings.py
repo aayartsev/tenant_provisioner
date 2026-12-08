@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     # true — не создавать Job (только реестр/409). false — Job → db_creator.
     pipeline_stub: bool = False
 
+    # Gate odpm.json до сборки (011-1 / 34). false — только lab-отладка Job без продукта.
+    odpm_contract_check: bool = True
+    # Разрешить git_url=file:///… или абсолютный путь (smoke/lab).
+    allow_local_product_path: bool = False
+    git_ssh_key_file: str = ""
+    odpm_contract_timeout_seconds: int = 60
+
     # Whitelist metadata: model.field (решение 28)
     metadata_whitelist: str = (
         "res.company.name,res.company.phone,res.company.email,res.company.company_registry"

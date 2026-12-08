@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -7,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import require_api_key
 from app.db import get_session, init_db
 from app.metadata_whitelist import validate_metadata
+from app.odpm_contract import OdpmContractError, ensure_odpm_json
 from app.pipeline import get_tenant, run_create
 from app.schemas import TenantCreate, TenantOut
 
@@ -53,6 +55,11 @@ async def create_tenant(
     try:
         validate_metadata(body.metadata)
     except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    try:
+        await asyncio.to_thread(ensure_odpm_json, body.git_url, body.git_ref)
+    except OdpmContractError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
     row = await run_create(session, body)

@@ -20,4 +20,4 @@ def validate_metadata(items: list) -> None:
         model = getattr(it, "model", None) or it.get("model")
         field = getattr(it, "field", None) or it.get("field")
         if (model, field) not in allowed:
-            raise ValueError(f"metadata не в whitelist: {model}.{field}")
+            raise ValueError(f"metadata not in whitelist: {model}.{field}")
