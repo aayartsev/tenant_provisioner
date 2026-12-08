@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: $name
+  namespace: $namespace
+  labels:
+    app.kubernetes.io/name: tenant-provisioner-dbc
+    app.kubernetes.io/part-of: kube-platform
+    tenant_provisioner.tenant: $tenant_name
+spec:
+  ttlSecondsAfterFinished: 600
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tenant-provisioner-dbc
+        job-name: $name
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: call-db-creator
+          image: $curl_image
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: $secret_name
+                  key: $secret_key
+          command: ["sh", "-c"]
+          args: []
+          resources:
+            requests:
+              cpu: "20m"
+              memory: "32Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"

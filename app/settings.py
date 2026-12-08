@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,13 +14,33 @@ class Settings(BaseSettings):
 
     cloud_namespace: str = "cloud"
     platform_namespace: str = "platform"
+
+    # URL db_creator из Job в cloud (короткое имя Service в том же ns тоже ок)
     db_creator_url: str = "http://db-creator.cloud.svc.cluster.local:8080"
-    db_creator_api_key: str = ""
+    db_creator_secret_name: str = "db-creator-config"
+    db_creator_secret_key: str = "api-key"
+
+    curl_image: str = "docker.io/curlimages/curl:8.5.0"
+    job_timeout_seconds: int = 600
+
+    # true — не создавать Job (только реестр/409). false — Job → db_creator.
+    pipeline_stub: bool = False
 
     # Whitelist metadata: model.field (решение 28)
     metadata_whitelist: str = (
         "res.company.name,res.company.phone,res.company.email,res.company.company_registry"
     )
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, v: object) -> object:
+        if not isinstance(v, str):
+            return v
+        if v.startswith("postgres://"):
+            return "postgresql+asyncpg://" + v[len("postgres://") :]
+        if v.startswith("postgresql://") and "+asyncpg" not in v:
+            return "postgresql+asyncpg://" + v[len("postgresql://") :]
+        return v
 
 
 settings = Settings()
