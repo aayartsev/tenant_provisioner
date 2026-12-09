@@ -44,6 +44,7 @@ class TenantOut(BaseModel):
     module: str = ""
     image: str = ""
     host: str = ""
+    actions_url: str = ""
     error: str = ""
 
     model_config = {"from_attributes": True}

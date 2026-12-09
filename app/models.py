@@ -27,6 +27,7 @@ class Tenant(Base):
     module: Mapped[str] = mapped_column(String(128), default="")
     image: Mapped[str] = mapped_column(Text, default="")
     host: Mapped[str] = mapped_column(String(253), default="")
+    actions_url: Mapped[str] = mapped_column(Text, default="")
     error: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

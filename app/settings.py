@@ -33,6 +33,16 @@ class Settings(BaseSettings):
     git_ssh_key_file: str = ""
     odpm_contract_timeout_seconds: int = 60
 
+    # Вариант X (011-2): create → workflow_dispatch в служебном репо Gitea.
+    # true — после gate dispatch + статус building (ready только после БД / волны 2).
+    # false — прежний путь Job→db_creator (или PIPELINE_STUB).
+    gitea_actions_dispatch: bool = False
+    gitea_api_url: str = "http://gitea.platform.svc.cluster.local:80"
+    gitea_token: str = ""
+    gitea_actions_repo: str = "platform/tenant-ops"
+    gitea_actions_workflow: str = "create-tenant.yml"
+    gitea_actions_ref: str = "main"
+
     # Whitelist metadata: model.field (решение 28)
     metadata_whitelist: str = (
         "res.company.name,res.company.phone,res.company.email,res.company.company_registry"
