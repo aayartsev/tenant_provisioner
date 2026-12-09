@@ -18,7 +18,10 @@ class MetadataItem(BaseModel):
 class TenantCreate(BaseModel):
     tenant_name: str
     git_url: str
-    git_ref: str
+    git_ref: str = Field(
+        default="",
+        description="Ветка/тег/commit. Пусто → default_git_ref из project_registry (011-3/83)",
+    )
     module: str = Field(
         ...,
         description="Odoo module name for -i (request parameter, not hardcoded)",

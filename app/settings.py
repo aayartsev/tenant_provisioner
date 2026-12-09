@@ -43,6 +43,11 @@ class Settings(BaseSettings):
     gitea_actions_workflow: str = "create-tenant.yml"
     gitea_actions_ref: str = "main"
 
+    # Lookup в project_registry до create (011-3). false — lab без реестра.
+    require_project_registry: bool = True
+    project_registry_url: str = "http://project-registry.platform.svc.cluster.local:8080"
+    project_registry_api_key: str = ""
+
     # Whitelist metadata: model.field (решение 28)
     metadata_whitelist: str = (
         "res.company.name,res.company.phone,res.company.email,res.company.company_registry"

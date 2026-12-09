@@ -10,6 +10,7 @@ from app.db import get_session, init_db
 from app.metadata_whitelist import validate_metadata
 from app.odpm_contract import OdpmContractError, ensure_odpm_json
 from app.pipeline import get_tenant, run_create
+from app.project_registry import ProjectRegistryError, ensure_registered
 from app.schemas import TenantCreate, TenantOut
 
 logging.basicConfig(level=logging.INFO)
@@ -56,6 +57,18 @@ async def create_tenant(
         validate_metadata(body.metadata)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    try:
+        card = await asyncio.to_thread(ensure_registered, body.git_url)
+    except ProjectRegistryError as exc:
+        code = status.HTTP_400_BAD_REQUEST if exc.code == "missing" else status.HTTP_502_BAD_GATEWAY
+        raise HTTPException(status_code=code, detail=str(exc)) from exc
+
+    # 011-3/83: явный git_ref побеждает; пустой → default_git_ref из карточки реестра
+    if not (body.git_ref or "").strip():
+        from_card = (card.get("default_git_ref") or "").strip() if isinstance(card, dict) else ""
+        body.git_ref = from_card or "main"
+        log.info("git_ref from project_registry default_git_ref=%s", body.git_ref)
 
     try:
         await asyncio.to_thread(ensure_odpm_json, body.git_url, body.git_ref)
