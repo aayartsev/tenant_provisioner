@@ -9,9 +9,9 @@ from app.auth import require_api_key
 from app.db import get_session, init_db
 from app.metadata_whitelist import validate_metadata
 from app.odpm_contract import OdpmContractError, ensure_odpm_json
-from app.pipeline import get_tenant, run_create
+from app.pipeline import complete_tenant, get_tenant, run_create
 from app.project_registry import ProjectRegistryError, ensure_registered
-from app.schemas import TenantCreate, TenantOut
+from app.schemas import TenantComplete, TenantCreate, TenantOut
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("tenant_provisioner")
@@ -75,7 +75,10 @@ async def create_tenant(
     except OdpmContractError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-    row = await run_create(session, body)
+    project_slug = ""
+    if isinstance(card, dict):
+        project_slug = (card.get("slug") or "").strip()
+    row = await run_create(session, body, project_slug=project_slug)
     if row.status == "failed":
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -94,6 +97,26 @@ async def read_tenant(
     session: AsyncSession = Depends(get_session),
 ) -> TenantOut:
     row = await get_tenant(session, tenant_name.strip().lower())
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not found")
+    return TenantOut.model_validate(row)
+
+
+@app.post(
+    "/v1/tenants/{tenant_name}/complete",
+    response_model=TenantOut,
+    dependencies=[Depends(require_api_key)],
+)
+async def complete_tenant_endpoint(
+    tenant_name: str,
+    body: TenantComplete,
+    session: AsyncSession = Depends(get_session),
+) -> TenantOut:
+    """Финал цепочки Actions: ready/failed + image (план 011 волна 2)."""
+    try:
+        row = await complete_tenant(session, tenant_name.strip().lower(), body)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     if row is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not found")
     return TenantOut.model_validate(row)

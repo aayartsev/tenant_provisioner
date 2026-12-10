@@ -23,10 +23,15 @@ def dispatch_create_tenant(
     tenant_name: str,
     git_url: str,
     git_ref: str,
+    module: str = "base",
+    metadata_json: str = "[]",
+    project_slug: str = "",
+    op: str = "create",
 ) -> str:
     """
     POST workflow_dispatch. Возвращает краткую ссылку/описание run (best-effort).
     Если GITEA_ACTIONS_DISPATCH=false — no-op, возвращает "".
+    Inputs op/tenant_name/project_slug попадают в run-name UI Actions.
     """
     if not settings.gitea_actions_dispatch:
         log.info("gitea actions dispatch disabled")
@@ -39,14 +44,19 @@ def dispatch_create_tenant(
     if not token or not repo or "/" not in repo:
         raise GiteaActionsError("Gitea Actions не настроен (token/repo)")
 
+    slug = (project_slug or "").strip() or tenant_name
     owner, name = repo.split("/", 1)
     url = f"{base}/api/v1/repos/{owner}/{name}/actions/workflows/{workflow}/dispatches"
     body = {
         "ref": settings.gitea_actions_ref,
         "inputs": {
+            "op": op or "create",
             "tenant_name": tenant_name,
+            "project_slug": slug,
             "git_url": git_url,
             "git_ref": git_ref or "main",
+            "module": module or "base",
+            "metadata_json": metadata_json or "[]",
         },
     }
     req = urllib.request.Request(

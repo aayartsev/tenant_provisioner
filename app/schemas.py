@@ -51,3 +51,11 @@ class TenantOut(BaseModel):
     error: str = ""
 
     model_config = {"from_attributes": True}
+
+
+class TenantComplete(BaseModel):
+    """Callback из Gitea Actions finalize (волна 2)."""
+
+    status: str  # ready | failed
+    image: str | None = None
+    error: str = ""
